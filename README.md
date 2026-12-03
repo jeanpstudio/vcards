@@ -1,64 +1,50 @@
-# Next.js + Supabase SaaS Starter
+# vCards — tarjetas digitales y códigos QR
 
-Bienvenido a la estructura base de tu nuevo proyecto Next.js (App Router) configurado profesionalmente con Supabase SSR, shadcn/ui y Tailwind CSS.
+Aplicación para crear tarjetas de contacto públicas, administrarlas desde un panel y compartirlas mediante URL, QR o archivo `.vcf`.
 
-## 🚀 Tecnologías Principales
-- **Framework**: [Next.js](https://nextjs.org/) (React 19, App Router)
-- **Base de Datos / Auth**: [Supabase](https://supabase.com/) (`@supabase/ssr`)
-- **Estilos**: [Tailwind CSS v4](https://tailwindcss.com/)
-- **Componentes UI**: [shadcn/ui](https://ui.shadcn.com/)
-- **Lenguaje**: TypeScript
+## Funcionalidades
 
-## 📁 Estructura del Proyecto
+- Registro e inicio de sesión con Supabase Auth.
+- Dashboard con las tarjetas del usuario, enlaces públicos y descarga de QR.
+- Formularios para crear y editar datos, tema, biografía, redes sociales y recursos visuales.
+- Página pública por slug con accesos rápidos para llamar, escribir por WhatsApp o correo, visitar enlaces y abrir la dirección.
+- Descarga de contacto en formato vCard y generación de icono/QR.
+- Carga y optimización de imágenes usando Supabase Storage.
 
-El código fuente está ubicado enteramente dentro del directorio `src/`.
+## Stack
 
-```
-src/
-├── actions/       # Server Actions de React (ej. auth.ts, mutaciones a DB)
-├── app/           # App Router (páginas, layouts, endpoints)
-├── components/    # Componentes de React
-│   ├── features/  # Componentes de negocio/dominio
-│   ├── layout/    # Estructura visual de la app (Header, Sidebar)
-│   └── ui/        # Componentes base generados con shadcn/ui (ej. button.tsx)
-├── hooks/         # Custom Hooks de React del lado del cliente (ej. useUser.ts)
-├── lib/           # Utilidades sin relación directa con API/Auth (cn para Tailwind)
-├── utils/         # Utilidades clave, wrappers y configuraciones
-│   └── supabase/  # Helpers de Supabase:
-│       ├── client.ts      - Cliente browser puro
-│       ├── server.ts      - Cliente SSR con manejo de cookies en RSC
-│       └── middleware.ts  - Helper para chequear/refrescar sesión en el edge
-├── middleware.ts  # Redirige peticiones y protege rutas con Supabase auth
+Next.js App Router, React, TypeScript, Supabase SSR, Tailwind CSS v4 y componentes UI basados en Base UI/shadcn.
+
+## Puesta en marcha
+
+```bash
+npm ci
 ```
 
-## 🛠️ Configuración Inicial
+Crea `.env.local`:
 
-1. **Variables de Entorno**:
-   Copia el archivo `.env.example` a `.env.local` si no existe y reemplaza los parámetros:
-   ```bash
-   NEXT_PUBLIC_SUPABASE_URL="tu-url-de-proyecto"
-   NEXT_PUBLIC_SUPABASE_ANON_KEY="tu-anon-key-de-proyecto"
-   ```
-
-2. **Supabase Auth**:
-   Asegúrate de configurar en tu dashboard de Supabase (Authentication -> URL Configuration) la URL base para Next.js: `http://localhost:3000`.
-
-## 🛡️ Autenticación y Protección de Rutas
-
-Todas las peticiones son auditadas primero a través de `src/middleware.ts`. Este middleware hace uso de `src/utils/supabase/middleware.ts` el cual interfiere y lee de manera segura la sesión del cliente, refresca los tokens en background si es necesario y te permite, según tus directrices en `protectedRoutes` y `authRoutes`, bloquear el acceso de manera instantánea (Edge).
-
-Para usar Supabase a profundidad en Server Components (`app/page.tsx`):
-```tsx
-import { createClient } from '@/utils/supabase/server'
-
-export default async function Page() {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-
-  return <div>Hola {user?.email}</div>
-}
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://tu-proyecto.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=tu_clave_publica
 ```
 
-## 🎨 Desarrollo y UI
-- Ejecutar proyecto en local: `npm run dev`
-- Añadir componentes shadcn: `npx shadcn@latest add <component>`
+Ejecuta `supabase_schema.sql` en el editor SQL de Supabase y crea/configura el bucket de Storage `vcard-images` con políticas apropiadas. Configura también las URL permitidas de Supabase Auth para el host local y el de producción.
+
+```bash
+npm run dev
+```
+
+La aplicación queda en [http://localhost:3000](http://localhost:3000). También puedes usar `npm run lint`, `npm run build` y `npm start`.
+
+## Rutas principales
+
+| Ruta | Uso |
+| --- | --- |
+| `/login` | Acceso y registro |
+| `/dashboard` | Gestión de tarjetas |
+| `/dashboard/new` | Crear tarjeta |
+| `/dashboard/edit/[id]` | Editar tarjeta |
+| `/vcard/[slug]` | Página pública |
+| `/api/vcard/[slug]/download` | Descargar `.vcf` |
+
+El esquema permite lectura pública de tarjetas y limita las escrituras al propietario autenticado mediante RLS. Revisa las políticas de la base de datos y de Storage al desplegar; nunca uses una clave `service_role` en el cliente.
